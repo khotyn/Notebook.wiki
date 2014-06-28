@@ -28,4 +28,14 @@ dependencies {
 }
 ```
 
-这样就会仅仅依赖于 spring-context 4.0.5.RELEASE 这个版本的 Jar 包
+这样就会仅仅依赖于 spring-context 4.0.5.RELEASE 这个版本的 Jar 包。在可以不进行传递依赖这个选择上，Gradle 要比 Maven 好地多。Maven 没有选项可以控制是否进行传递依赖，在某些场景下，需要耗费更多的精力来解决依赖冲突的问题。
+
+前面的集中方式都是用 String 来定义依赖的，你也可以用属性来定义依赖，比如下面这个配置，就和前面的配置是同等的：
+
+```groovy
+runtime group: "org.springframework", name: "spring-context", version: "4.0.5.RELEASE", transitive: false
+```
+
+---
+
+一个模块有多个 Artifacts 是啥意思？
