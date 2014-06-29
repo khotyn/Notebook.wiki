@@ -101,7 +101,56 @@ dependencies {
 
 #### 依赖报告
 
-TODO
+在 Maven 中，我们经常用 `mvn dependency:tree` 来生成依赖树，这在帮助我们做依赖冲突的解决非常有用。
+
+在 Gradle 中，也有对应的命令：
+
+```gradle
+gradle -q dependencies
+```
+
+这个命令就将各种配置下的依赖树打印出来，你也可以选择打印特定配置的依赖树：
+
+```gradle
+gradle -q dependencies --configuration runtime
+```
+
+上面这个命令只打印出配置为 runtime 的依赖树，它的输出结果如下：
+
+```
+------------------------------------------------------------
+Root project
+------------------------------------------------------------
+
+runtime - Runtime classpath for source set 'main'.
+\--- org.springframework:spring-context:4.0.5.RELEASE
+     +--- org.springframework:spring-aop:4.0.5.RELEASE
+     |    +--- aopalliance:aopalliance:1.0
+     |    +--- org.springframework:spring-beans:4.0.5.RELEASE
+     |    |    \--- org.springframework:spring-core:4.0.5.RELEASE
+     |    |         \--- commons-logging:commons-logging:1.1.3
+     |    \--- org.springframework:spring-core:4.0.5.RELEASE (*)
+     +--- org.springframework:spring-beans:4.0.5.RELEASE (*)
+     +--- org.springframework:spring-core:4.0.5.RELEASE (*)
+     \--- org.springframework:spring-expression:4.0.5.RELEASE
+          \--- org.springframework:spring-core:4.0.5.RELEASE (*)
+
+(*) - dependencies omitted (listed previously)
+```
+
+另外，你也可以使用 命令来查看你的工程依赖的某个 Jar 包的依赖树，比如我们想要知道 spring-aop 的依赖，那么可以这么做：
+
+```groovy
+gradle dependencyInsight --dependency spring-aop --configuration compile
+```
+
+它的输出如下：
+
+```
+org.springframework:spring-aop:4.0.5.RELEASE
+\--- org.springframework:spring-context:4.0.5.RELEASE
+     \--- compile
+```
 
 ---
 
