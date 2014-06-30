@@ -152,6 +152,119 @@ org.springframework:spring-aop:4.0.5.RELEASE
      \--- compile
 ```
 
+### Gradle 的依赖冲突解决
+
+#### 默认的依赖冲突解决策略
+
+Gradle 默认的依赖冲突解决策略是获取依赖树中最新的版本，比如，有两个模块：
+
+```groovy
+dependencies {
+    runtime "org.springframework:spring-context:4.0.5.RELEASE"
+}
+```
+
+sub_module1 依赖于 spring-context 4.0.5.RELEASE
+
+```groovy
+dependencies {
+    compile project(':sub_module1')
+    runtime "org.springframework:spring-context:4.0.4.RELEASE"
+}
+```
+
+sub\_module2 依赖于 sub\_module1，并且依赖于 spring-context 4.0.4.RELEASE。
+
+如果按照 Maven 的依赖冲突解决策略，那么被选择到的版本应该是 spring-context 4.0.4.RELEASE，因为它离版本树最近。但是对于 Gradle 来说，冲突解决的结果是 4.0.5.RELEASE，因为它的版本是最新的。
+
+#### 发生依赖冲突就报错
+
+Gradle 还提供了一种预设的依赖冲突的解决方法，fail，表示发生依赖冲突就报错，配置如下：
+
+```groovy
+configurations.all {
+    resolutionStrategy {
+        failOnVersionConflict()
+    }
+}
+```
+
+配置了这个 fail 以后，如果发生冲突，就会导致工程 build 失败，比如前面的我们在 sub\_module2 上加上这个配置的话，运行 `gradle -q dependencies` 就会出现这样的错误：
+
+```
+:sub_module2:dependencies
+
+------------------------------------------------------------
+Project :sub_module2
+------------------------------------------------------------
+
+archives - Configuration for archive artifacts.
+No dependencies
+
+compile - Compile classpath for source set 'main'.
+\--- project :sub_module1
+     \--- org.springframework:spring-context:4.0.5.RELEASE
+          +--- org.springframework:spring-aop:4.0.5.RELEASE
+          |    +--- aopalliance:aopalliance:1.0
+          |    +--- org.springframework:spring-beans:4.0.5.RELEASE
+          |    |    \--- org.springframework:spring-core:4.0.5.RELEASE
+          |    |         \--- commons-logging:commons-logging:1.1.3
+          |    \--- org.springframework:spring-core:4.0.5.RELEASE (*)
+          +--- org.springframework:spring-beans:4.0.5.RELEASE (*)
+          +--- org.springframework:spring-core:4.0.5.RELEASE (*)
+          \--- org.springframework:spring-expression:4.0.5.RELEASE
+               \--- org.springframework:spring-core:4.0.5.RELEASE (*)
+
+default - Configuration for default artifacts.
+:sub_module2:dependencies FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':sub_module2:dependencies'.
+> Could not resolve all dependencies for configuration ':sub_module2:default'.
+   > A conflict was found between the following modules:
+      - org.springframework:spring-context:4.0.4.RELEASE
+      - org.springframework:spring-context:4.0.5.RELEASE
+
+* Try:
+Run with --stacktrace option to get the stack trace. Run with --info or --debug option to get more log output.
+
+BUILD FAILED
+
+Total time: 2.931 secs
+```
+
+#### 强制指定版本
+
+如果我们要强制指定版本，比如，我们就要指定 sub\_module2 的 spring-context 的版本是 4.0.4.RELEASE，那么可以这么干：
+
+```groovy
+configurations.all {
+    resolutionStrategy {
+        force "org.springframework:spring-context:4.0.4.RELEASE"
+    }
+}
+```
+
+#### 定制化的冲突解决
+
+由于 Gradle 的灵活性，你可以自己写 Groovy 代码来实现自定义的冲突解决策略，比如强制指定 spring-context 的版本为 4.0.4.RELEASE：
+
+```
+configurations.all {
+    resolutionStrategy {
+        eachDependency { DependencyResolveDetails details ->
+            if (details.requested.name == "spring-context") {
+                details.useVersion("4.0.4.RELEASE")
+            }
+        }
+    }
+}
+```
+
+注意这里是可以写任意的代码来解决冲突的，意味着，如果你可以在代码中完全更换某一个依赖！这提供了比 Maven 强大太多的灵活性。
+
 ---
 
 一个模块有多个 Artifacts 是啥意思？
