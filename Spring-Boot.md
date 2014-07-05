@@ -8,7 +8,7 @@ Spring Boot 的文档在：[http://docs.spring.io/spring-boot/docs/current/refer
 
 要使用 Spring Boot 的 Gradle 插件，只需要在 build.gradle 里面添加一段 buildscript
 
-```gradle
+```groovy
 buildscript {
     dependencies {
         classpath("org.springframework.boot:spring-boot-gradle-plugin:1.1.3.RELEASE")
