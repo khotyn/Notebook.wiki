@@ -76,6 +76,33 @@ Spring Boot 程序也有一些事件可以监听，主要是下面这几个事�
 * `ApplicationPreparedEvent`：应用程序的 Spring 上下文启动完毕后发出这个事件。
 * `ApplicationFailedEvent`：应用程序启动失败后发出这个事件
 
+可以在运行调用 `run` 方法之前调用 `SpringApplication` 的 `addListeners` 方法来添加事件的监听器，比如：
+
+```java
+SpringApplication springApplication = new SpringApplication(Application.class);
+springApplication.addListeners(new ApplicationListener<ApplicationStartedEvent>() {
+    @Override
+    public void onApplicationEvent(ApplicationStartedEvent event) {
+        System.out.println("应用程序启动啦！");
+    }
+}, new ApplicationListener<ApplicationEnvironmentPreparedEvent>() {
+    @Override
+    public void onApplicationEvent(ApplicationEnvironmentPreparedEvent event) {
+        System.out.println("环境准备完毕！");
+    }
+}, new ApplicationListener<ApplicationPreparedEvent>() {
+    @Override
+    public void onApplicationEvent(ApplicationPreparedEvent event) {
+        System.out.println("Spring 上下文启动完成！");
+    }
+}, new ApplicationListener<ApplicationFailedEvent>() {
+    @Override
+    public void onApplicationEvent(ApplicationFailedEvent event) {
+        System.out.println("程序启动失败啦！");
+    }
+});
+springApplication.run(args);
+```
 
 #### CommandLineRunner
 
