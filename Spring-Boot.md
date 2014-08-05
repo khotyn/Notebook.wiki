@@ -1,5 +1,7 @@
 ### Spring Boot 学习笔记
 
+{:toc}
+
 Spring Boot 是一个 Spring 提供的工具，它的目的是为了让开发人员可以非常快速地使用 Spring，开箱即用，不用特别配置什么东西。
 
 Spring Boot 的文档在：[http://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/](http://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/)
